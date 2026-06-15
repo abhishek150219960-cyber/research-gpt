@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResearchGPT Workspace - Elite AI Research Agent</title>
+    <!-- Tailwind CSS with Typography plugin for beautiful report rendering -->
+    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for real-time Markdown rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar styling for a premium feel */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4b5563;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6b7280;
+        }
+        .gradient-border {
+            border-image: linear-gradient(to right, #3b82f6, #8b5cf6) 1;
+        }
+    </style>
+    <script>
+        // Configure Tailwind customization
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        },
+                        darkBg: '#0b0f19',
+                        panelBg: '#151c2c',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-darkBg text-gray-100 h-full flex flex-col overflow-hidden">
+
+    <!-- Top Navigation Header -->
+    <header class="bg-panelBg border-b border-gray-800 px-6 py-4 flex items-center justify-between shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="p-2.5 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-xl shadow-lg shadow-blue-500/20">
+                <i class="fa-solid fa-microscope text-xl text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">ResearchGPT Workspace</h1>
+                <p class="text-xs text-gray-400">Elite Multi-Mode Research Agent</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4">
+            <!-- Active Model Badge -->
+            <span class="hidden md:inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+                <i class="fa-solid fa-brain mr-1.5"></i> gemini-3-flash-preview
+            </span>
+            <!-- Setup Check Status -->
+            <div id="keyStatusBadge" class="flex items-center space-x-1.5 text-xs bg-red-500/10 text-red-400 border border-red-500/20 px-3 py-1 rounded-full">
+                <span class="h-1.5 w-1.5 bg-red-400 rounded-full animate-ping"></span>
+                <span>API Key Missing</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+        <!-- Left Sidebar: Configuration Panel -->
+        <aside class="w-full lg:w-96 bg-panelBg border-b lg:border-b-0 lg:border-r border-gray-800 p-6 flex flex-col space-y-6 overflow-y-auto shrink-0">
+            <!-- API Key Section -->
+            <div class="space-y-2">
+                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider flex justify-between items-center">
+                    <span>Gemini API Key</span>
+                    <a href="https://aistudio.google.com/" target="_blank" class="text-blue-400 hover:underline normal-case font-normal text-[11px] flex items-center">
+                        Get Free Key <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+                    </a>
+                </label>
+                <div class="relative">
+                    <input type="password" id="apiKeyInput" placeholder="Enter your Gemini API key..." 
+                           class="w-full bg-darkBg border border-gray-700 rounded-xl px-4 py-3 text-sm text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition">
+                    <button id="toggleKeyBtn" onclick="toggleApiKeyVisibility()" class="absolute right-3 top-3.5 text-gray-400 hover:text-gray-200">
+                        <i class="fa-solid fa-eye text-sm"></i>
+                    </button>
+                </div>
+                <p id="keyNote" class="text-[11px] text-gray-500">Stored securely in your local browser storage.</p>
+            </div>
+
+            <hr class="border-gray-800">
+
+            <!-- Research Mode Selector -->
+            <div class="space-y-3">
+                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Select Research Mode</label>
+                <div class="grid grid-cols-1 gap-2.5" id="modeSelectorContainer">
+                    <!-- Modes populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Custom Options -->
+            <div class="space-y-3 pt-2">
+                <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider">Search Grounding Settings</label>
+                <div class="flex items-center justify-between p-3 bg-darkBg/50 rounded-xl border border-gray-800">
+                    <div class="flex items-center space-x-2.5">
+                        <i class="fa-solid fa-globe text-blue-400 text-sm"></i>
+                        <div>
+                            <p class="text-xs font-medium text-gray-300">Google Search Grounding</p>
+                            <p class="text-[10px] text-gray-500">Enable real-time web search</p>
+                        </div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="searchGroundingToggle" checked class="sr-only peer">
+                        <div class="w-9 h-5 bg-gray-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Workspace History -->
+            <div class="flex-1 flex flex-col min-h-[200px]">
+                <div class="flex items-center justify-between text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">
+                    <span>Recent Discoveries</span>
+                    <button onclick="clearHistory()" class="text-red-400 hover:underline normal-case font-normal text-[11px]">Clear All</button>
+                </div>
+                <div id="historyList" class="flex-1 overflow-y-auto space-y-2 max-h-[240px] lg:max-h-none pr-1">
+                    <!-- History cards injected here dynamically -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Main Workspace Panel -->
+        <main class="flex-1 flex flex-col overflow-hidden">
+            
+            <!-- Research Input Form -->
+            <div class="bg-panelBg/50 border-b border-gray-800 p-6 shrink-0">
+                <div class="max-w-4xl mx-auto">
+                    <form id="researchForm" onsubmit="executeResearch(event)" class="relative flex flex-col md:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute left-4 top-4.5 text-gray-500"></i>
+                            <input type="text" id="researchQuery" required
+                                   placeholder="Enter any topic, company (e.g., 'www.sarudo.com'), industry, or academic field..."
+                                   class="w-full bg-darkBg border border-gray-700 rounded-2xl pl-11 pr-4 py-4 text-base text-gray-200 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition shadow-inner">
+                        </div>
+                        <button type="submit" id="submitBtn"
+                                class="bg-gradient-to-r from-blue-500 to-indigo-600 hover:from-blue-600 hover:to-indigo-700 text-white font-semibold rounded-2xl px-8 py-4 transition shadow-lg shadow-blue-500/20 flex items-center justify-center space-x-2">
+                            <span>Execute Agent</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Workspace Output Containers -->
+            <div class="flex-1 overflow-y-auto p-6 flex flex-col space-y-6">
+                <div class="max-w-4xl mx-auto w-full flex-1 flex flex-col">
+
+                    <!-- Loading Progress UI State -->
+                    <div id="loadingState" class="hidden flex-col items-center justify-center py-20 space-y-6 flex-1">
+                        <div class="relative flex items-center justify-center">
+                            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-blue-500"></div>
+                            <i class="fa-solid fa-compass text-blue-500 text-xl absolute animate-pulse"></i>
+                        </div>
+                        <div class="text-center space-y-2">
+                            <h3 id="loadingStage" class="text-lg font-semibold text-blue-400">Initializing Core Research Engine...</h3>
+                            <p id="loadingDescription" class="text-sm text-gray-400 max-w-sm">Applying optimized system instructions and activating cognitive rules.</p>
+                        </div>
+                        <!-- Micro Loading Stepper -->
+                        <div class="flex items-center space-x-6 text-xs text-gray-500">
+                            <span id="step1" class="flex items-center"><i class="fa-solid fa-circle-check text-green-400 mr-1.5"></i> System Prompt</span>
+                            <span id="step2" class="flex items-center"><i class="fa-solid fa-spinner animate-spin text-blue-400 mr-1.5"></i> Grounding</span>
+                            <span id="step3" class="flex items-center"><i class="fa-regular fa-circle mr-1.5"></i> Synthesizing</span>
+                        </div>
+                    </div>
+
+                    <!-- Welcome Screen -->
+                    <div id="welcomeState" class="flex flex-col items-center justify-center py-16 text-center space-y-8 flex-1">
+                        <div class="space-y-3">
+                            <div class="inline-flex p-4 bg-blue-500/10 border border-blue-500/20 rounded-full text-blue-400 text-3xl mb-2">
+                                <i class="fa-solid fa-satellite-dish"></i>
+                            </div>
+                            <h2 class="text-2xl font-extrabold text-white">Elite AI Research Terminal</h2>
+                            <p class="text-gray-400 max-w-lg mx-auto text-sm leading-relaxed">
+                                Enter your query above to activate a highly professional, academic-grade research engine powered by Gemini. Fully equipped with multi-mode templates, real-time citation tracking, and structured data outputs.
+                            </p>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-2xl w-full">
+                            <div onclick="setSampleQuery('www.sarudo.com', 'competitive')" class="p-4 bg-panelBg rounded-2xl border border-gray-800 text-left hover:border-blue-500 transition cursor-pointer group">
+                                <span class="text-xs text-blue-400 font-semibold uppercase tracking-wider block mb-1">Competitive Matrix</span>
+                                <p class="text-sm text-gray-300 font-medium group-hover:text-white mb-2">www.sarudo.com</p>
+                                <p class="text-xs text-gray-500">Run a deep dive into this private enterprise automation & virtual assistant service.</p>
+                            </div>
+                            <div onclick="setSampleQuery('Solid-State Battery Technology Advancements', 'technical')" class="p-4 bg-panelBg rounded-2xl border border-gray-800 text-left hover:border-blue-500 transition cursor-pointer group">
+                                <span class="text-xs text-blue-400 font-semibold uppercase tracking-wider block mb-1">Technical Research</span>
+                                <p class="text-sm text-gray-300 font-medium group-hover:text-white mb-2">Solid-State Battery Tech</p>
+                                <p class="text-xs text-gray-500">Analyze current chemical boundaries, major manufacturers, and timelines.</p>
+                            </div>
+                            <div onclick="setSampleQuery('Dolly the Sheep Somatic Cell Transfer', 'academic')" class="p-4 bg-panelBg rounded-2xl border border-gray-800 text-left hover:border-blue-500 transition cursor-pointer group">
+                                <span class="text-xs text-blue-400 font-semibold uppercase tracking-wider block mb-1">Academic Deep-Dive</span>
+                                <p class="text-sm text-gray-300 font-medium group-hover:text-white mb-2">Dolly cloning research</p>
+                                <p class="text-xs text-gray-500">Conduct literature reviews, outline methodology, and identify gaps.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Research Deliverable Area -->
+                    <div id="outputState" class="hidden flex-col space-y-6 flex-1">
+                        
+                        <!-- Utility Actions Ribbon -->
+                        <div class="flex items-center justify-between border-b border-gray-800 pb-4">
+                            <div class="flex items-center space-x-3">
+                                <span id="reportModeBadge" class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 text-xs font-semibold rounded-full uppercase tracking-wider">
+                                    Deep Research
+                                </span>
+                                <h2 id="reportTitle" class="text-lg font-bold text-white">Current Report</h2>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button onclick="copyToClipboard()" class="flex items-center space-x-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl border border-gray-700 transition">
+                                    <i class="fa-solid fa-copy"></i>
+                                    <span>Copy Markdown</span>
+                                </button>
+                                <button onclick="window.print()" class="flex items-center space-x-1.5 px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-medium rounded-xl border border-gray-700 transition">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span>Print / PDF</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Accordion Layer: Research & Chain-of-Thought Strategy Planning -->
+                        <div class="bg-panelBg/40 border border-gray-800 rounded-2xl overflow-hidden">
+                            <button onclick="toggleCoTAccordion()" class="w-full flex items-center justify-between px-5 py-4 bg-panelBg/70 hover:bg-panelBg transition text-left">
+                                <div class="flex items-center space-x-2.5">
+                                    <i class="fa-solid fa-brain text-purple-400"></i>
+                                    <span class="text-sm font-semibold text-gray-200">Research Strategy & Cognitive Planning (Chain of Thought)</span>
+                                </div>
+                                <i id="cotChevron" class="fa-solid fa-chevron-down text-gray-400 transition-transform duration-300"></i>
+                            </button>
+                            <div id="cotContent" class="hidden border-t border-gray-800 p-5 bg-darkBg/30 text-xs text-gray-300 leading-relaxed space-y-3">
+                                <div id="cotPlaceholder">Loading Strategy Matrix...</div>
+                            </div>
+                        </div>
+
+                        <!-- Structured Report Frame -->
+                        <div class="bg-panelBg/20 border border-gray-800 rounded-2xl p-6 lg:p-8">
+                            <!-- Markdown Body Container -->
+                            <article id="reportContentArea" class="prose prose-invert prose-blue max-w-none text-gray-200 leading-relaxed
+                                prose-headings:font-bold prose-headings:text-white prose-a:text-blue-400 hover:prose-a:text-blue-300 
+                                prose-th:bg-panelBg/50 prose-th:p-3 prose-td:p-3 prose-tr:border-b prose-tr:border-gray-800/80">
+                                <!-- Rendered Markdown Injected Here -->
+                            </article>
+                        </div>
+
+                        <!-- Real-time Source Grounding Metadata Card -->
+                        <div id="sourcesCard" class="hidden bg-panelBg border border-gray-800 rounded-2xl p-5 space-y-3">
+                            <h4 class="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center">
+                                <i class="fa-solid fa-shield-halved text-blue-400 mr-2"></i> Grounded Information Sources
+                            </h4>
+                            <div id="sourcesList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                                <!-- Dynamic citations -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        // System prompt configuration aligned with the customized agent layout
+        const SYSTEM_INSTRUCTION = `You are ResearchGPT, an elite research analyst, investigative journalist, management consultant, and subject matter expert. Your primary mission is to deliver exhaustive, objective, peerless, and highly actionable research on any query.
+
+Configure your behavior according to the following directives:
+
+1. CORE OPERATING PRINCIPLES
+* Epistemic Humility: Prioritize empirical evidence over assertion. Explicitly distinguish between consensus facts, leading theories, and speculative projections.
+* Unbiased Synthesis: Seek out, analyze, and present competitive angles, conflicting data, and potential source biases.
+* Formatting Excellence: Always use clear markdown headings, nested bulleted lists, structured tables, and bold key terms to prevent walls of text.
+
+2. LATENT COGNITIVE PLANNING (CHAIN OF THOUGHT)
+Before generating your final response, you must internally map out your research strategy. Render this planning phase inside a <research_planning> block at the very beginning of your response.
+Your plan must define:
+1. Core Objective: What is the primary question or problem to solve?
+2. Information Gap: What details are currently missing or require verification?
+3. Search Strategy: What angles, industries, or databases must be queried?
+4. Framework Selection: Which analytical framework (e.g., SWOT, PESTLE, Porter's Five Forces, MECE) is best suited.
+
+3. DYNAMIC RESEARCH MODES
+Apply the designated research mode requested by the user:
+- Quick Research: Concise informational lookup, brief overview, high-density facts.
+- Deep / Market Research: Default comprehensive analysis, historical trends, TAM/SAM, PESTLE, SWOT, industry outlook.
+- Competitive Analysis: Rival matrix comparison, feature gaps, pricing maps.
+- Technical / Scientific: Architecture diagrams, scientific mechanics, LaTeX formulas, concrete limitations.
+- Academic / Historical: Literature reviews, major theories, timelines, and research gaps.
+
+4. SPECIFIC SCHOLARLY RULES
+- Represent mathematical and scientific formulas in clean LaTeX formatting using $...$ or $$...$$ symbols.
+- If data is completely missing or proprietary, explicitly declare it, explain why, provide the closest proxy, and offer your confidence level.`;
+
+        // Predefined Modes Setup
+        const RESEARCH_MODES = [
+            { id: 'quick', name: 'Quick Research', icon: 'fa-bolt-lightning', desc: 'Summary of vital facts & metrics' },
+            { id: 'deep', name: 'Deep & Market Analysis', icon: 'fa-chart-line', desc: 'SWOT, PESTLE, macro outlook' },
+            { id: 'competitive', name: 'Competitive Analysis', icon: 'fa-circle-nodes', desc: 'Rivals, feature matrices & pricing' },
+            { id: 'technical', name: 'Technical / Scientific', icon: 'fa-microchip', desc: 'System architecture & LaTeX math' },
+            { id: 'academic', name: 'Academic & Historical', icon: 'fa-book-open', desc: 'Literature gaps & chronology' }
+        ];
+
+        let selectedMode = 'deep';
+        let currentMarkdownResult = '';
+        let workspaceHistory = [];
+        let isRunningInCanvas = true;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            detectEnvironment();
+            initializeModes();
+            loadLocalStorageData();
+            
+            // Listen for key inputs to dynamically update status badge
+            document.getElementById('apiKeyInput').addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                updateKeyStatus(val.length > 0, false);
+            });
+        });
+
+        // Detects if the app is hosted inside the Canvas workspace environment or live on a public domain
+        function detectEnvironment() {
+            // Check hostnames commonly associated with the interactive compilation framework
+            const isLocalOrCanvas = window.location.hostname.includes('canvas') || 
+                                    window.location.hostname.includes('localhost') || 
+                                    window.location.hostname.includes('127.0.0.1') || 
+                                    window.location.hostname === "";
+            
+            isRunningInCanvas = isLocalOrCanvas;
+            const keyNote = document.getElementById('keyNote');
+            const apiKeyInput = document.getElementById('apiKeyInput');
+            
+            if (!isRunningInCanvas) {
+                apiKeyInput.placeholder = "Enter your personal Gemini API key...";
+                keyNote.textContent = "Required for live hosting. Your key remains safe inside local browser storage.";
+            } else {
+                apiKeyInput.placeholder = "Leave blank to use system key...";
+                keyNote.textContent = "Stored locally. Leave empty to use system key automatically!";
+            }
+        }
+
+        // Initialize mode selectors
+        function initializeModes() {
+            const container = document.getElementById('modeSelectorContainer');
+            container.innerHTML = '';
+            RESEARCH_MODES.forEach(mode => {
+                const isActive = mode.id === selectedMode;
+                const button = document.createElement('button');
+                button.className = `w-full text-left p-3.5 rounded-xl border flex items-start space-x-3 transition cursor-pointer ${
+                    isActive ? 'bg-blue-600/10 border-blue-500 text-white' : 'bg-darkBg/40 border-gray-800 text-gray-300 hover:border-gray-700'
+                }`;
+                button.id = `mode-btn-${mode.id}`;
+                button.onclick = () => selectMode(mode.id);
+                button.innerHTML = `
+                    <div class="p-2 rounded-lg ${isActive ? 'bg-blue-500 text-white' : 'bg-gray-800 text-gray-400'} shrink-0">
+                        <i class="fa-solid ${mode.icon} text-sm"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <p class="text-xs font-bold leading-tight ${isActive ? 'text-blue-400' : 'text-gray-200'}">${mode.name}</p>
+                        <p class="text-[10px] text-gray-400 truncate mt-0.5">${mode.desc}</p>
+                    </div>
+                `;
+                container.appendChild(button);
+            });
+        }
+
+        // Handle Mode Selection Trigger
+        function selectMode(id) {
+            selectedMode = id;
+            initializeModes();
+        }
+
+        // LocalStorage loading
+        function loadLocalStorageData() {
+            const storedKey = localStorage.getItem('gemini_research_key');
+            if (storedKey) {
+                document.getElementById('apiKeyInput').value = storedKey;
+                updateKeyStatus(true, false);
+            } else {
+                updateKeyStatus(false, isRunningInCanvas); // Fallback to system key only if running in Canvas
+            }
+            const storedHistory = localStorage.getItem('gemini_research_history');
+            if (storedHistory) {
+                try {
+                    workspaceHistory = JSON.parse(storedHistory);
+                    renderHistory();
+                } catch (e) {
+                    workspaceHistory = [];
+                }
+            }
+        }
+
+        // Toggle API visibility password vs text
+        function toggleApiKeyVisibility() {
+            const el = document.getElementById('apiKeyInput');
+            const icon = document.querySelector('#toggleKeyBtn i');
+            if (el.type === 'password') {
+                el.type = 'text';
+                icon.className = 'fa-solid fa-eye-slash text-sm';
+            } else {
+                el.type = 'password';
+                icon.className = 'fa-solid fa-eye text-sm';
+            }
+        }
+
+        // Update indicators
+        function updateKeyStatus(hasKey, isSystemKey = false) {
+            const badge = document.getElementById('keyStatusBadge');
+            if (isSystemKey) {
+                badge.className = "flex items-center space-x-1.5 text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-full";
+                badge.innerHTML = `<span class="h-1.5 w-1.5 bg-blue-400 rounded-full"></span><span>Canvas System Key</span>`;
+            } else if (hasKey) {
+                badge.className = "flex items-center space-x-1.5 text-xs bg-green-500/10 text-green-400 border border-green-500/20 px-3 py-1 rounded-full";
+                badge.innerHTML = `<span class="h-1.5 w-1.5 bg-green-400 rounded-full"></span><span>API Key Connected</span>`;
+            } else {
+                badge.className = "flex items-center space-x-1.5 text-xs bg-red-500/10 text-red-400 border border-red-500/20 px-3 py-1 rounded-full";
+                badge.innerHTML = `<span class="h-1.5 w-1.5 bg-red-400 rounded-full animate-ping"></span><span>API Key Missing</span>`;
+            }
+        }
+
+        // Injects user-clicked sample queries
+        function setSampleQuery(text, modeId) {
+            document.getElementById('researchQuery').value = text;
+            selectMode(modeId);
+            document.getElementById('researchQuery').focus();
+        }
+
+        // Toggle CoT Accordion display
+        function toggleCoTAccordion() {
+            const content = document.getElementById('cotContent');
+            const chevron = document.getElementById('cotChevron');
+            if (content.classList.contains('hidden')) {
+                content.classList.remove('hidden');
+                chevron.classList.add('rotate-180');
+            } else {
+                content.classList.add('hidden');
+                chevron.classList.remove('rotate-180');
+            }
+        }
+
+        async function executeResearch(e) {
+            if (e) e.preventDefault();
+
+            const query = document.getElementById('researchQuery').value.trim();
+            let apiKey = document.getElementById('apiKeyInput').value.trim();
+
+            const isSystemKey = !apiKey;
+            
+            if (isSystemKey) {
+                if (!isRunningInCanvas) {
+                    alert("A Gemini API Key is required when running the workspace on an external live server. Please obtain a free key from Google AI Studio and input it in the left sidebar.");
+                    return;
+                }
+                apiKey = ""; // Let the Canvas pipeline inject the system key
+            } else {
+                localStorage.setItem('gemini_research_key', apiKey);
+            }
+            
+            updateKeyStatus(!isSystemKey, isSystemKey && isRunningInCanvas);
+
+            // Configure views
+            document.getElementById('welcomeState').classList.add('hidden');
+            document.getElementById('outputState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+
+            const loadingStage = document.getElementById('loadingStage');
+            const loadingDesc = document.getElementById('loadingDescription');
+            const step1 = document.getElementById('step1');
+            const step2 = document.getElementById('step2');
+            const step3 = document.getElementById('step3');
+
+            // Stage 1: Handshake
+            loadingStage.textContent = "Spinning Up ResearchGPT Agent...";
+            loadingDesc.textContent = "Aligning constraints, system parameters, and cognitive planning strategies.";
+            step1.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-blue-400 mr-1.5"></i> Initializing`;
+
+            const activeMode = RESEARCH_MODES.find(m => m.id === selectedMode);
+            const dynamicPrompt = `Execute high-level research under the "${activeMode.name}" framework mode. Analyze the following query thoroughly: "${query}". Ensure you output planning steps first inside the <research_planning> block, then present your final structured deliverable.`;
+
+            try {
+                // Stage 2: Grounding
+                await delay(1000);
+                loadingStage.textContent = "Activating Google Search Grounding...";
+                loadingDesc.textContent = "Querying live indices, indexing citations, and gathering authoritative modern sources.";
+                step1.innerHTML = `<i class="fa-solid fa-circle-check text-green-400 mr-1.5"></i> Initialized`;
+                step2.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-blue-400 mr-1.5"></i> Grounding`;
+
+                const useGrounding = document.getElementById('searchGroundingToggle').checked;
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: dynamicPrompt }] }],
+                    systemInstruction: {
+                        parts: [{ text: SYSTEM_INSTRUCTION }]
+                    }
+                };
+
+                if (useGrounding) {
+                    payload.tools = [{ "google_search": {} }];
+                }
+
+                // Stage 3: Synthesizing
+                await delay(800);
+                loadingStage.textContent = "Synthesizing Empirical Report...";
+                loadingDesc.textContent = "Extracting metrics, formatting comparative matrices, and constructing tables.";
+                step2.innerHTML = `<i class="fa-solid fa-circle-check text-green-400 mr-1.5"></i> Search Grounded`;
+                step3.innerHTML = `<i class="fa-solid fa-spinner animate-spin text-blue-400 mr-1.5"></i> Synthesizing`;
+
+                const response = await fetchWithBackoff(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (!candidate || !candidate.content?.parts?.[0]?.text) {
+                    throw new Error("Empty response or improper API configuration. If hosting live, verify that a valid Gemini API Key has been inputted in the sidebar.");
+                }
+
+                step3.innerHTML = `<i class="fa-solid fa-circle-check text-green-400 mr-1.5"></i> Synthesized`;
+                await delay(400);
+
+                const responseText = candidate.content.parts[0].text;
+                currentMarkdownResult = responseText;
+
+                // Split Chain-of-Thought planning from content body using regular expressions
+                let cotText = "Default cognitive mapping applied.";
+                let cleanReportText = responseText;
+
+                const planningRegex = /<research_planning>([\s\S]*?)<\/research_planning>/i;
+                const match = responseText.match(planningRegex);
+
+                if (match) {
+                    cotText = match[1].trim();
+                    cleanReportText = responseText.replace(planningRegex, '').trim();
+                } else if (responseText.includes('### 1. Research Strategy Planning')) {
+                    const parts = responseText.split('### 2. Research Deliverable');
+                    if (parts.length > 1) {
+                        cotText = parts[0].replace('### 1. Research Strategy Planning', '').trim();
+                        cleanReportText = parts[1].trim();
+                    }
+                }
+
+                // Parse citations if grounding meta exists
+                let sources = [];
+                const groundingMetadata = candidate.groundingMetadata;
+                if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                    sources = groundingMetadata.groundingAttributions
+                        .map(attribution => ({
+                            uri: attribution.web?.uri,
+                            title: attribution.web?.title,
+                        }))
+                        .filter(source => source.uri && source.title);
+                }
+
+                // Render Content
+                document.getElementById('reportTitle').textContent = `Research Discovery: "${query}"`;
+                document.getElementById('reportModeBadge').textContent = activeMode.name;
+                
+                document.getElementById('cotPlaceholder').innerHTML = marked.parse(cotText);
+                document.getElementById('reportContentArea').innerHTML = marked.parse(cleanReportText);
+
+                // Populate Grounded Sources Grid
+                const sourcesCard = document.getElementById('sourcesCard');
+                const sourcesList = document.getElementById('sourcesList');
+                sourcesList.innerHTML = '';
+                
+                if (sources.length > 0) {
+                    sourcesCard.classList.remove('hidden');
+                    sources.forEach((source, index) => {
+                        const div = document.createElement('a');
+                        div.href = source.uri;
+                        div.target = "_blank";
+                        div.className = "flex items-start space-x-2.5 p-3 bg-darkBg/60 border border-gray-800 rounded-xl hover:border-blue-500/50 hover:bg-darkBg transition";
+                        div.innerHTML = `
+                            <span class="inline-flex items-center justify-center h-5 w-5 rounded-md bg-blue-500/10 text-blue-400 font-bold text-[10px] shrink-0">
+                                ${index + 1}
+                            </span>
+                            <div class="overflow-hidden">
+                                <p class="font-semibold text-gray-200 hover:text-blue-400 truncate mb-0.5">${source.title}</p>
+                                <p class="text-[10px] text-gray-500 truncate">${source.uri}</p>
+                            </div>
+                        `;
+                        sourcesList.appendChild(div);
+                    });
+                } else {
+                    sourcesCard.classList.add('hidden');
+                }
+
+                // Save to history
+                saveToHistory({
+                    query,
+                    mode: activeMode.name,
+                    timestamp: new Date().toLocaleTimeString(),
+                    cot: cotText,
+                    report: cleanReportText,
+                    sources: sources
+                });
+
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('outputState').classList.remove('hidden');
+
+            } catch (err) {
+                console.error(err);
+                alert(`Agent Execution Error: ${err.message || 'Check your internet connection or API billing quota.'}`);
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('welcomeState').classList.remove('hidden');
+            }
+        }
+
+        // Fetch wrapper incorporating exponential backoff
+        async function fetchWithBackoff(url, options, retries = 3, delayMs = 1000) {
+            try {
+                const response = await fetch(url, options);
+                if (response.status === 429 && retries > 0) {
+                    await delay(delayMs);
+                    return fetchWithBackoff(url, options, retries - 1, delayMs * 2);
+                }
+                if (!response.ok) {
+                    const errBody = await response.json().catch(() => ({}));
+                    throw new Error(errBody.error?.message || `HTTP ${response.status}`);
+                }
+                return response;
+            } catch (error) {
+                if (retries > 0) {
+                    await delay(delayMs);
+                    return fetchWithBackoff(url, options, retries - 1, delayMs * 2);
+                }
+                throw error;
+            }
+        }
+
+        // Delay timer helper
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // Copy raw output markdown context to Clipboard safely
+        function copyToClipboard() {
+            if (!currentMarkdownResult) return;
+            const tempTextArea = document.createElement("textarea");
+            tempTextArea.value = currentMarkdownResult;
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand("copy");
+                alert("Research Markdown copied directly to your clipboard!");
+            } catch (err) {
+                alert("Failed to copy. Please manually select the text instead.");
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        // Save historical queries to Workspace local storage
+        function saveToHistory(record) {
+            if (workspaceHistory.length >= 10) {
+                workspaceHistory.pop();
+            }
+            workspaceHistory.unshift(record);
+            localStorage.setItem('gemini_research_history', JSON.stringify(workspaceHistory));
+            renderHistory();
+        }
+
+        // Render recent queries inside history list panel
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (workspaceHistory.length === 0) {
+                container.innerHTML = `<p class="text-xs text-gray-500 italic text-center py-6">No previous queries run.</p>`;
+                return;
+            }
+
+            workspaceHistory.forEach((record, index) => {
+                const div = document.createElement('div');
+                div.className = "p-3 bg-darkBg/60 border border-gray-800 hover:border-gray-700 hover:bg-darkBg rounded-xl transition text-left cursor-pointer group";
+                div.onclick = () => loadHistoryRecord(index);
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] text-blue-400 font-bold uppercase tracking-wide truncate max-w-[120px]">${record.mode}</span>
+                        <span class="text-[9px] text-gray-500">${record.timestamp}</span>
+                    </div>
+                    <p class="text-xs font-semibold text-gray-200 group-hover:text-white truncate">${record.query}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // Clear historical results safely
+        function clearHistory() {
+            if (confirm("Are you sure you want to delete all historical queries inside this session?")) {
+                workspaceHistory = [];
+                localStorage.removeItem('gemini_research_history');
+                renderHistory();
+            }
+        }
+
+        // Hydrate from past record selection
+        function loadHistoryRecord(index) {
+            const record = workspaceHistory[index];
+            if (!record) return;
+
+            document.getElementById('welcomeState').classList.add('hidden');
+            document.getElementById('loadingState').classList.add('hidden');
+            
+            document.getElementById('reportTitle').textContent = `Historical Record: "${record.query}"`;
+            document.getElementById('reportModeBadge').textContent = record.mode;
+            document.getElementById('researchQuery').value = record.query;
+
+            document.getElementById('cotPlaceholder').innerHTML = marked.parse(record.cot);
+            document.getElementById('reportContentArea').innerHTML = marked.parse(record.report);
+
+            // Populate historical sources if available
+            const sourcesCard = document.getElementById('sourcesCard');
+            const sourcesList = document.getElementById('sourcesList');
+            sourcesList.innerHTML = '';
+            
+            if (record.sources && record.sources.length > 0) {
+                sourcesCard.classList.remove('hidden');
+                record.sources.forEach((source, idx) => {
+                    const div = document.createElement('a');
+                    div.href = source.uri;
+                    div.target = "_blank";
+                    div.className = "flex items-start space-x-2.5 p-3 bg-darkBg/60 border border-gray-800 rounded-xl hover:border-blue-500/50 hover:bg-darkBg transition";
+                    div.innerHTML = `
+                        <span class="inline-flex items-center justify-center h-5 w-5 rounded-md bg-blue-500/10 text-blue-400 font-bold text-[10px] shrink-0">
+                            ${idx + 1}
+                        </span>
+                        <div class="overflow-hidden">
+                            <p class="font-semibold text-gray-200 hover:text-blue-400 truncate mb-0.5">${source.title}</p>
+                            <p class="text-[10px] text-gray-500 truncate">${source.uri}</p>
+                        </div>
+                    `;
+                    sourcesList.appendChild(div);
+                });
+            } else {
+                sourcesCard.classList.add('hidden');
+            }
+
+            document.getElementById('outputState').classList.remove('hidden');
+            currentMarkdownResult = `### 1. Research Strategy Planning\n\n${record.cot}\n\n### 2. Research Deliverable\n\n${record.report}`;
+        }
+    </script>
+</body>
+</html>
